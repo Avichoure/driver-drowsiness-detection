@@ -6,22 +6,48 @@
 
 ## Overview
 
-Driver Drowsiness Detection System is a software-based solution that uses computer vision and facial landmark detection to identify driver fatigue and prevent accidents. This is Part 1 of the project (Software-based implementation).
+Driver Drowsiness Detection System is a complete solution with two parts:
+- **Part 1**: Software-based detection using OpenCV + Dlib
+- **Part 2**: IoT-based hardware alert system using ESP8266
+
+## Architecture
+
+```
+Camera → Python Detection → HTTP Request → ESP8266 → Buzzer + LED
+```
 
 ## Features
 
-- **Real-time Face Detection**: Uses dlib's CNN face detector
-- **Eye Tracking**: Monitors eye aspect ratio (EAR)
-- **Drowsiness Alert**: Triggers alarm when driver shows signs of sleepiness
-- **Visual Feedback**: Displays eye contours and drowsiness status
+### Part 1 - Software Based
+- Real-time Face Detection using dlib's CNN detector
+- Eye Tracking with Eye Aspect Ratio (EAR) calculation
+- Visual alert on screen
+- Audio alarm using playsound
 
-## How It Works
+### Part 2 - IoT Based
+- Wi-Fi connected ESP8266 (NodeMCU)
+- Hardware buzzer for audio alert
+- LED indicator for visual alert
+- HTTP-based communication
 
-1. Captures video from webcam
-2. Detects face and extracts facial landmarks
-3. Calculates Eye Aspect Ratio (EAR) for both eyes
-4. If EAR drops below threshold for consecutive frames, triggers alert
-5. Plays alarm sound and displays alert on screen
+## Hardware Requirements
+
+| Component | Purpose |
+| ------------------- | -------------------- |
+| ESP8266 (NodeMCU) | Wi-Fi IoT controller |
+| Buzzer | Alert sound |
+| LED + 220Ω resistor | Visual alert |
+| Jumper wires | Connections |
+| USB cable | Power & programming |
+
+## Circuit Connections
+
+| ESP8266 Pin | Component |
+| -------------- | -------------------- |
+| D1 | Buzzer (+) |
+| D2 | LED (+) |
+| GND | Buzzer (–) & LED (–) |
+| LED → resistor | In series |
 
 ## Requirements
 
@@ -31,6 +57,7 @@ Driver Drowsiness Detection System is a software-based solution that uses comput
 - scipy
 - imutils
 - playsound
+- requests
 
 ## Installation
 
@@ -39,14 +66,18 @@ Driver Drowsiness Detection System is a software-based solution that uses comput
 git clone <repository-url>
 cd driver_drowsiness_detection
 
-# Install dependencies
+# Install Python dependencies
 pip install -r requirements.txt
+
+# For dlib installation on macOS
+pip install cmake
+pip install dlib
 
 # Download dlib's shape predictor model
 # Place "shape_predictor_68_face_landmarks.dat" in the project folder
 ```
 
-## Usage
+## Part 1 - Software Usage
 
 ```bash
 python drowsiness_detection.py
@@ -54,15 +85,41 @@ python drowsiness_detection.py
 
 Press 'q' to exit the application.
 
+## Part 2 - IoT Setup
+
+### 1. Upload ESP8266 Code
+- Open `esp8266_alert.ino` in Arduino IDE
+- Update WiFi credentials:
+```cpp
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+```
+- Upload to NodeMCU
+
+### 2. Configure Python
+- Update IP address in `iot_integration.py`:
+```python
+ESP8266_IP_ADDRESS = "http://192.168.x.x"  # Your ESP8266 IP
+```
+
+### 3. Run IoT Integration
+```bash
+python iot_integration.py
+```
+
 ## Configuration
 
 Adjust these parameters in the code:
 - `EAR_THRESHOLD`: Eye Aspect Ratio threshold (default: 0.25)
 - `DROWSY_TIME`: Consecutive frames before alert (default: 20)
 
-## Part 2 - IoT Based (Coming Soon)
+## Files
 
-Part 2 will integrate IoT hardware for enhanced drowsiness detection.
+| File | Description |
+|------|-------------|
+| `drowsiness_detection.py` | Part 1: Software-based detection |
+| `iot_integration.py` | Part 2: IoT alert integration |
+| `esp8266_alert.ino` | Part 2: ESP8266 Arduino code |
 
 ## Author
 
